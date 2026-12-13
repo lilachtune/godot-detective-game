@@ -1,154 +1,140 @@
-# 🕵️ Детективная игра — расследуй убийство в Godot Engine
+# 🕵️ Detective Game — Solve the Murder in Godot Engine
 
-**Жанр:** Тыкни-ищи (Point & Click) / Визуальная новелла-детектив  
-**Движок:** Godot 4.2+ 
-**Разрешение:** 1920 × 1080 (Full HD)  
-**Язык:** Русский 
-
----
-
-## 📖 О чём игра?
-
-Вы — **следователь**, прибывший на место загадочного убийства в роскошном особняке. Ваша задача:
-
-1. **Осмотреть 15 локаций** — от парадного холла до тёмного чердака.
-2. **Найти улики** — окурки, визитки, царапины на замках, остатки ужина и многое другое.
-3. **Поговорить с 10 подозреваемыми** — каждый имеет мотив, алиби и свои секреты.
-4. **Вести дневник** — туда автоматически попадают все открытые локации, найденные улики и записанные диалоги.
-5. **Сдать финальный тест** — ответить на три вопроса: *кто убил? каким способом? зачем?*
-
-Игра **автосохраняется** при каждом переходе между локациями и при выходе. Ничего не потеряется.
+**Genre:** Point & Click / Detective Visual Novel  
+**Engine:** Godot 4.2+  
+**Resolution:** 1920 × 1080 (Full HD)  
+**In-Game Language:** Russian  
 
 ---
 
-## 🎮 Как скачать и запустить игру
+## 📖 About the Game
 
-### Способ 1: Открыть проект в редакторе (для модов и разработки)
+You play as a **detective** investigating a mysterious murder inside a grand mansion. Your objectives:
 
-> ⚠️ Нужен установленный **Godot 4.2+** (скачать: [godotengine.org](https://godotengine.org/download/))
+1. **Explore 15 locations** — from the main foyer to the dark attic.
+2. **Collect clues** — cigarette butts, business cards, lock scratches, dinner remains, and more.
+3. **Interrogate 10 suspects** — each with their own motive, alibi, and secrets.
+4. **Maintain your diary** — automatically logs all unlocked locations, collected evidence, and recorded dialogues.
+5. **Pass the final deduction test** — answer three key questions: *Who is the killer? How did they do it? Why?*
 
-1. Скачай репозиторий (архив ZIP или `git clone`).
-  
+The game **auto-saves** on every location transition and on exit.
+
+---
+
+## 🎮 How to Download & Run
+
+### Option 1: Open in Godot Editor (for development & modding)
+
+> ⚠️ Requires **Godot 4.2+** ([godotengine.org](https://godotengine.org/download/))
+
+1. Clone or download the repository:
+
    ```bash
-   git clone https://github.com/lilachtune/DetectiveGame1.git
+   git clone https://github.com/lilachtune/godot-detective-game.git
    ```
 
-2. Открой Godot → нажми **Import** → выбери папку с проектом (ту, где лежит `project.godot`).
+2. Open Godot → click **Import** → select the folder containing `project.godot`.
 
-3. **Сразу готово!** В проекте уже настроены:
-   - ✅ Все 4 автозагрузчика (Autoload) — GameManager, SaveManager, AudioManager, DiaryManager
-   - ✅ Аудиошины (Master → Music → SFX)
-   - ✅ Главная сцена (`MainMenu.tscn`)
-   - ✅ Кастомная тема оформления
+3. **Ready to run out of the box!** Preconfigured with:
+   - ✅ 4 Autoload singletons (`GameManager`, `SaveManager`, `AudioManager`, `DiaryManager`)
+   - ✅ Audio buses (`Master` → `Music` → `SFX`)
+   - ✅ Main scene (`MainMenu.tscn`)
+   - ✅ Custom UI theme
 
-4. Нажми **F5** (или кнопку Play ▶) — игра запустится.
+4. Press **F5** (or click Play ▶) to start the game.
 
-### Способ 2: Собрать свою версию (экспорт)
+### Option 2: Export a Standalone Build
 
-1. В Godot: **Project → Export**.
-2. Добавь шаблон для своей платформы (скачиваются из меню Export).
-3. Настрой параметры → **Export PCK/ZIP**.
-4. Готово — можно раздавать друзьям.
+1. In Godot: **Project → Export**.
+2. Install export templates for your target platform.
+3. Configure settings → **Export PCK/ZIP** or executable.
 
 ---
 
-## 🏗️ Как всё устроено внутри (обзор архитектуры)
+## 🏗️ Architecture Overview
 
-Проект построен на **Autoload-синглтонах** и наследовании сцен. Это значит, что вся «глобальная» логика видна отовсюду, а каждая локация и персонаж собираются из кубиков.
+The project uses **Autoload singletons** and scene inheritance so global game state is accessible everywhere while locations and characters stay modular.
 
 ```
-autoload/           ← «Мозги» игры — глобальные менеджеры
-├── GameManager     ← состояние игры: меню / играем / диалог / пауза / конец
-├── SaveManager     ← автосохранение, загрузка, удаление сейва
-├── AudioManager    ← музыка и звуковые эффекты 
-└── DiaryManager    ← дневник: персонажи, улики, локации, диалоги
+autoload/           ← Global managers
+├── GameManager     ← Game state: menu / playing / dialogue / pause / ending
+├── SaveManager     ← Auto-save, load, and save deletion
+├── AudioManager    ← Background music and sound effects
+└── DiaryManager    ← Diary state: characters, clues, locations, dialogues
 
-scripts/            ← Логика сцен и интерфейса
-├── LocationBase    ← базовый класс для всех 15 локаций
-├── CharacterBase   ← базовый класс для персонажей
-├── DialogueBox     ← окошко диалогов с портретом и печатающимся текстом
-├── Diary           ← сам дневник (3 вкладки + детальный просмотр)
-├── Settings        ← настройки громкости
-├── PauseMenu       ← меню паузы (Escape)
-└── EndingTest      ← финальный тест: убийца, способ, мотив
+scripts/            ← Scene & UI logic
+├── LocationBase    ← Base class for all 15 locations
+├── CharacterBase   ← Base class for characters
+├── DialogueBox     ← Typewriter dialogue box with character portraits
+├── Diary           ← 3-tab investigation journal + detail views
+├── Settings        ← Volume controls
+├── PauseMenu       ← Pause overlay (Escape)
+└── EndingTest      ← Final accusation test (killer, method, motive)
 
-scenes/locations/   ← 15 файлов .tscn — каждая локация со своим фоном
-resources/          ← вспомогательные ресурсы (DialogueData — конструктор диалогов)
+scenes/locations/   ← 15 .tscn location scenes
+resources/          ← Helper resources (DialogueData builder)
 
-assets/             ← всё «тяжёлое»:
-├── characters/     ← PNG-спрайты и портреты персонажей
-├── locations/      ← PNG-фоны локаций
-└── ui/             ← иконки и прочее
+assets/             ← Media assets
+├── characters/     ← PNG character sprites and portraits
+├── locations/      ← PNG location backgrounds
+└── ui/             ← UI icons and graphics
 ```
 
-### Как переключаются локации
+### Location Transitions
 
-Каждая локация — это отдельная `.tscn`. При переходе игра:
-1. Сохраняется автоматически.
-2. Загружает новую сцену.
-3. Регистрирует локацию как «открытую» в дневнике.
-4. Ставит фоновую музыку (если есть в экспорт-переменной локации).
+Each location is a dedicated `.tscn` scene. When switching locations, the game:
+1. Triggers auto-save.
+2. Loads the target scene.
+3. Marks the location as unlocked in the diary.
+4. Updates background music if configured on the location.
 
-### Как работают диалоги
+### Dialogues & Diary
 
-В скрипте локации или персонажа создаётся словарь диалога с помощью `DialogueData.make_dialogue(...)`.  
-Он передаётся в `start_dialogue(...)` → появляется окно с портретом говорящего, текст печатается по буквам.  
-После завершения диалог **автоматически** попадает в дневник на вкладку персонажа.
+Dialogues are built via `DialogueData.make_dialogue(...)` and passed to `start_dialogue(...)`, displaying a portrait and typewriter text. Completed conversations are automatically saved under that suspect's profile in the diary.
 
-### Как работает дневник
+The **Diary** features three tabs:
 
-Кнопка с иконкой блокнота → открывается наложение с интерфейсом.  
-Внутри **три вкладки**:
+| Tab | Contents |
+|-----|----------|
+| 🗺️ Locations | Unlocked, locked, and current locations |
+| 🕵️ Characters | Suspects spoken to, with portraits, bio, motive, alibi, and interrogation logs |
+| 🔍 Clues | Collected evidence with detailed descriptions and context |
 
-| Вкладка | Что показывает |
-|---------|----------------|
-| 🗺️ Локации | Какие места открыты, какое заблокировано, какое текущее |
-| 🕵️ Персонажи | Список тех, с кем уже говорили. Клик — подробности: фото, инфа, мотив, алиби, допросы |
-| 🔍 Улики | Все найденные предметы. Клик — детальное описание и обстоятельства |
+Once the story reaches its climax, the **"Тест" (Test)** button unlocks in the Characters tab.
 
-Когда сюжет пройден до конца — на вкладке персонажа появляется кнопка **«Тест»**.
+### Final Deduction Test
 
-### Как работает финальный тест
-
-После того, как `GameManager.complete_story()` разблокирует кнопку, игрок выбирает из выпадающих списков:
-- **Кто убийца** (только те персонажи, которых открыли)
-- **Способ убийства**
-- **Мотив**
-
-Если всё верно — «Дело раскрыто!», можно делать титры. Если нет — скажет, что именно не так.
-
+After `GameManager.complete_story()` unlocks the test, the player selects from dropdowns:
+- **Who committed the murder** (from discovered suspects)
+- **Murder method**
+- **Motive**
 
 ---
 
-## 🎯 Структура управления
+## 🎯 Controls
 
-| Клавиша | Действие |
-|---------|----------|
-| **ЛКМ** | Взаимодействие: осмотреть, заговорить, перейти, продолжить диалог |
-| **Escape** | Закрыть дневник / открыть меню паузы |
-| **Клик по диалогу** | Раскрыть текст мгновенно / перейти к следующей реплике |
-
----
-
-## 💾 Где лежит сохранение
-
-Путь: `user://savegame.save`
-
-**Windows:** `%APPDATA%\Godot\app_userdata\Detective Game\savegame.save`  
-**Linux:** `~/.local/share/godot/app_userdata/Detective Game/savegame.save`  
-**macOS:** `~/Library/Application Support/Godot/app_userdata/Detective Game/savegame.save`
-
-Сохранение — обычный JSON. Можно открыть блокнотом и редактировать (но не ломай).
+| Input | Action |
+|-------|--------|
+| **Left Click** | Interact: inspect, talk, move between locations, advance dialogue |
+| **Escape** | Close diary / open pause menu |
+| **Click on dialogue** | Reveal full line instantly / proceed to next line |
 
 ---
 
-## 🧩 Зависимости и требования
+## 💾 Save File Location
 
-- **Godot Engine** — любая версия 4.2.x, 4.3.x, 4.4.x, 4.5.x, 4.6.x
-- Внешних библиотек / плагинов / аддонов **не требуется**
-- Операционная система: Windows / Linux / macOS — Godot сам позаботится
+Path: `user://savegame.save`
 
+- **Windows:** `%APPDATA%\Godot\app_userdata\Detective Game\savegame.save`
+- **Linux:** `~/.local/share/godot/app_userdata/Detective Game/savegame.save`
+- **macOS:** `~/Library/Application Support/Godot/app_userdata/Detective Game/savegame.save`
+
+The save file is stored as plain JSON.
 
 ---
 
-*Расследование начинается. Удачи, детектив.* 🔍🕵️
+## 🧩 Requirements
+
+- **Godot Engine** 4.2.x – 4.6.x
+- No external libraries, plugins, or addons required
+- Cross-platform: Windows / Linux / macOS
